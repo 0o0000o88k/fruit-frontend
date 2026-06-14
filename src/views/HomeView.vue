@@ -18,7 +18,7 @@
         </template>
 
         <template v-else>
-          <span>👤 {{ username }}</span>
+          <router-link to="/profile">👤 {{ username }}</router-link>
           <router-link to="/cart">🛒购物车</router-link>
           <router-link to="/orders">📦我的订单</router-link>
           <a href="javascript:void(0)" @click="logout">退出登录</a>
