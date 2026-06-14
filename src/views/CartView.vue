@@ -39,7 +39,6 @@
             实际支付：￥{{ getItemTotal(item).toFixed(2) }}
           </div>
 
-          <!-- 优惠券选择 -->
           <select v-model="item.selectedUserCouponId" @change="applyCoupon(item)">
             <option :value="null">不使用优惠券</option>
 
@@ -94,6 +93,7 @@ import axios from "axios";
 
 const cartItems = ref([]);
 const coupons = ref([]);
+const promotions = ref([]);
 
 // ================= 总价 =================
 const totalPrice = computed(() => {
@@ -108,23 +108,25 @@ const getItemTotal = (item) => {
   return Math.max(0, total - Number(item.couponDiscount || 0));
 };
 
-// ================= 数据加载 =================
+// ================= 加载数据 =================
 const loadData = async () => {
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   if (!user.id) return;
 
-  const [rCart, rFruits, rUserCoupons] = await Promise.all([
+  const [rCart, rFruits, rUserCoupons, rPromotion] = await Promise.all([
     axios.get("http://localhost:8082/fruit-backend/cart", {
       params: { userId: user.id }
     }),
     axios.get("http://localhost:8082/fruit-backend/fruitQueryList"),
     axios.get("http://localhost:8082/fruit-backend/coupon", {
       params: { userId: user.id }
-    })
+    }),
+    axios.get("http://localhost:8082/fruit-backend/promotion")
   ]);
 
   const fruits = rFruits.data?.fruits || [];
+  promotions.value = rPromotion.data?.promotions || [];
 
   // ================= 购物车 =================
   cartItems.value = (rCart.data || []).map(item => {
@@ -132,6 +134,23 @@ const loadData = async () => {
     const fruit = fruits.find(f =>
       Number(f.id) === Number(item.fruitId)
     );
+
+    // ================= 找促销 =================
+    const promotion = promotions.value.find(p =>
+      Number(p.fruitId) === Number(item.fruitId)
+    );
+
+    const now = new Date();
+    let finalPrice = Number(fruit?.price || 0);
+
+    if (promotion) {
+      const start = new Date(promotion.startTime);
+      const end = new Date(promotion.endTime);
+
+      if (now >= start && now <= end) {
+        finalPrice = Number(promotion.discountPrice);
+      }
+    }
 
     return {
       id: item.id,
@@ -144,18 +163,17 @@ const loadData = async () => {
         : "https://via.placeholder.com/70",
 
       originalPrice: Number(fruit?.price || 0),
-      finalPrice: Number(fruit?.price || 0),
+      finalPrice,
 
       couponDiscount: 0,
       couponName: null,
-
       selectedUserCouponId: null
     };
   });
 
-  // ================= 用户优惠券（后端已统一结构） =================
+  // ================= 优惠券 =================
   coupons.value = (rUserCoupons.data?.data || [])
-    .filter(c => c.usable)   // ⭐后端已经算好是否可用
+    .filter(c => c.usable)
     .map(c => ({
       userCouponId: Number(c.id),
       name: c.name,
@@ -164,7 +182,7 @@ const loadData = async () => {
     }));
 };
 
-// ================= 应用优惠券 =================
+// ================= 优惠券 =================
 const applyCoupon = (item) => {
 
   const coupon = coupons.value.find(c =>
