@@ -1,9 +1,13 @@
 <template>
   <div class="view-card">
+
+    <!-- ================= 页面标题 ================= -->
     <h2>订单管理</h2>
 
-    <!-- Tabs -->
+    <!-- ================= 状态筛选 Tabs ================= -->
     <div class="tabs">
+
+      <!-- 各状态按钮 -->
       <button
         v-for="tab in tabs"
         :key="tab"
@@ -13,27 +17,32 @@
         {{ tab }}
       </button>
 
+      <!-- 全部订单 -->
       <button
         :class="{ active: activeTab === '全部' }"
         @click="switchTab('全部')"
       >
         全部
       </button>
+
     </div>
 
-    <!-- 刷新 -->
+    <!-- ================= 工具栏（刷新） ================= -->
     <div class="toolbar">
       <button @click="fetchOrders(activeTab)">刷新</button>
     </div>
 
-    <!-- 订单列表 -->
+    <!-- ================= 订单列表 ================= -->
     <div class="order-list">
 
+      <!-- 单个订单卡片 -->
       <div
         v-for="order in orders"
         :key="order.id"
         class="order-item"
       >
+
+        <!-- 订单基础信息 -->
         <div>订单号：{{ order.id }}</div>
         <div>用户ID：{{ order.userId }}</div>
         <div>地址ID：{{ order.addressId }}</div>
@@ -43,7 +52,7 @@
         <div>总价：￥{{ order.totalPrice }}</div>
         <div>下单时间：{{ order.createTime }}</div>
 
-        <!-- 状态可编辑 -->
+        <!-- ================= 状态修改 ================= -->
         <div>
           状态：
           <select v-model="order.status" @change="updateOrder(order)">
@@ -55,7 +64,7 @@
           </select>
         </div>
 
-        <!-- 操作 -->
+        <!-- ================= 操作按钮 ================= -->
         <div class="actions">
           <button class="save" @click="updateOrder(order)">保存</button>
           <button class="delete" @click="deleteOrder(order.id)">删除</button>
@@ -63,6 +72,7 @@
 
       </div>
 
+      <!-- 空状态 -->
       <div v-if="orders.length === 0" class="empty">
         暂无订单
       </div>
@@ -79,6 +89,10 @@ export default {
 
   data() {
     return {
+
+      /**
+       * 订单状态 Tabs
+       */
       tabs: [
         "待支付",
         "已支付",
@@ -86,28 +100,38 @@ export default {
         "已发货",
         "已完成"
       ],
+
+      /**
+       * 当前选中状态
+       */
       activeTab: "全部",
+
+      /**
+       * 订单列表数据
+       */
       orders: []
     };
   },
 
   mounted() {
+    // 初始化加载全部订单
     this.fetchOrders("全部");
   },
 
   methods: {
 
-    // =========================
-    // 切换状态
-    // =========================
+    /**
+     * 切换订单状态 Tab
+     */
     switchTab(tab) {
       this.activeTab = tab;
       this.fetchOrders(tab);
     },
 
-    // =========================
-    // 查询订单（对接 /orders）
-    // =========================
+    /**
+     * 获取订单列表
+     * 支持按状态筛选
+     */
     fetchOrders(status) {
 
       const params = {};
@@ -116,38 +140,38 @@ export default {
         params.status = status;
       }
 
-      // 管理员查全部（可选）
-      // params.admin = true;
-
       axios.get("http://localhost:8082/fruit-backend/orders", {
         params
       }).then(res => {
         this.orders = res.data;
       }).catch(err => {
-        console.error(err);
+        console.error("订单查询失败:", err);
         this.orders = [];
       });
     },
 
-    // =========================
-    // 修改订单（PUT）
-    // =========================
+    /**
+     * 更新订单（状态修改 / 保存）
+     */
     updateOrder(order) {
 
       axios.put("http://localhost:8082/fruit-backend/orders", order)
         .then(res => {
+
           if (res.data.success) {
             alert("修改成功");
             this.fetchOrders(this.activeTab);
           } else {
             alert("修改失败");
           }
+
         });
+
     },
 
-    // =========================
-    // 删除订单（DELETE）
-    // =========================
+    /**
+     * 删除订单
+     */
     deleteOrder(id) {
 
       if (!confirm("确定删除该订单？")) return;
@@ -155,13 +179,16 @@ export default {
       axios.delete("http://localhost:8082/fruit-backend/orders", {
         params: { id }
       }).then(res => {
+
         if (res.data.success) {
           alert("删除成功");
           this.fetchOrders(this.activeTab);
         } else {
           alert("删除失败");
         }
+
       });
+
     }
 
   }
@@ -169,12 +196,14 @@ export default {
 </script>
 
 <style scoped>
+/* ================= 容器 ================= */
 .view-card {
   padding: 24px;
   background: #fff;
   border-radius: 12px;
 }
 
+/* ================= Tabs ================= */
 .tabs {
   display: flex;
   gap: 10px;
@@ -188,15 +217,18 @@ export default {
   border-radius: 6px;
 }
 
+/* 激活状态 */
 .tabs button.active {
   background: #409eff;
   color: #fff;
 }
 
+/* ================= 工具栏 ================= */
 .toolbar {
   margin-bottom: 10px;
 }
 
+/* ================= 订单卡片 ================= */
 .order-item {
   border: 1px solid #eee;
   padding: 12px;
@@ -204,22 +236,26 @@ export default {
   border-radius: 8px;
 }
 
+/* ================= 操作按钮 ================= */
 .actions {
   margin-top: 10px;
   display: flex;
   gap: 10px;
 }
 
+/* 保存按钮 */
 .save {
   background: #4caf50;
   color: white;
 }
 
+/* 删除按钮 */
 .delete {
   background: #f44336;
   color: white;
 }
 
+/* 空状态 */
 .empty {
   text-align: center;
   color: #999;

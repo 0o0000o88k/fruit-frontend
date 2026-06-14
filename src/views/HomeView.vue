@@ -1,20 +1,22 @@
 <template>
   <div class="home">
-    <!-- 顶部导航 -->
+    <!-- ================= 顶部导航 ================= -->
     <header class="header">
       <div class="logo">🍎 水果商城</div>
 
+      <!-- 导航菜单 -->
       <nav class="nav">
         <router-link to="/">首页</router-link>
         <router-link to="/activity">活动中心</router-link>
       </nav>
 
+      <!-- 用户区（登录/未登录切换） -->
       <div class="user">
-        <!-- 登录状态切换 -->
         <template v-if="!isLogin">
           <router-link to="/login">登录</router-link>
           <router-link to="/register">注册</router-link>
         </template>
+
         <template v-else>
           <span>👤 {{ username }}</span>
           <router-link to="/cart">🛒购物车</router-link>
@@ -35,7 +37,7 @@
       </div>
     </header>
 
-    <!-- 轮播图 -->
+    <!-- ================= 轮播图 ================= -->
     <section class="banner">
       <div
         class="banner-box"
@@ -49,7 +51,7 @@
       </div>
     </section>
 
-    <!-- 公告 -->
+    <!-- ================= 公告模块 ================= -->
     <section class="news">
       <h2>📢 最新公告</h2>
 
@@ -69,7 +71,7 @@
         暂无公告
       </div>
 
-      <!-- 弹窗 -->
+      <!-- 公告弹窗 -->
       <div v-if="showModal" class="modal-overlay" @click="closeModal">
         <div class="modal-content" @click.stop>
           <h3>{{ currentNews.title }}</h3>
@@ -79,14 +81,16 @@
       </div>
     </section>
 
-    <!-- 促销 -->
+    <!-- ================= 促销活动 ================= -->
     <section class="promo">
-    <h2>🔥 促销活动</h2>
+      <h2>🔥 促销活动</h2>
+
       <div class="promo-list">
         <div class="promo-card" v-for="p in promos" :key="p.id">
           <h3>{{ p.title }}</h3>
+
           <div class="fruit-name">
-          🍎 {{ p.fruitName }}
+            🍎 {{ p.fruitName }}
           </div>
 
           <div class="price">
@@ -101,65 +105,75 @@
           </div>
         </div>
       </div>
-  </section>
+    </section>
 
-    <!-- 商品 -->
-<section class="product-section">
-  <div class="product-head">
-    <h2>🍓 热门水果</h2>
-    <div class="sort-buttons">
-      <!-- 价格排序 增加 type="button" + prevent -->
-      <button type="button" class="sort-btn" @click.prevent="togglePriceSort">
-        价格
-        <span :class="{ up: priceOrder === 'asc', down: priceOrder === 'desc' }">
-          {{ priceOrder === 'asc' ? '↑' : priceOrder === 'desc' ? '↓' : '⇄' }}
-        </span>
-      </button>
-      <!-- 点击量排序 -->
-      <button type="button" class="sort-btn" @click.prevent="toggleClickSort">
-        点击量
-        <span :class="{ up: clickOrder === 'asc', down: clickOrder === 'desc' }">
-          {{ clickOrder === 'asc' ? '↑' : clickOrder === 'desc' ? '↓' : '⇄' }}
-        </span>
-      </button>
-      <!-- 默认排序 -->
-      <button
-        type="button"
-        class="sort-btn"
-        :class="{ active: sortType === 'default' }"
-        @click.prevent="changeSort('default')"
-      >
-        默认排序
-      </button>
-    </div>
-  </div>
+    <!-- ================= 商品区 ================= -->
+    <section class="product-section">
 
-  <div class="product-list">
-    <!-- 卡片整体点击跳转详情页 -->
-    <div 
-      class="product-card" 
-      v-for="f in filteredFruits" 
-      :key="f.id"
-      @click="goDetail(f)"
-    >
-      <img :src="f.picture ? `${baseURL}/upload/${f.picture}` : defaultImg" />
-      <h3>{{ f.name }}</h3>
-      <p class="desc">{{ f.detail }}</p>
-      <p class="price">￥{{ f.price }}/kg</p>
-      <p class="clicknum">点击量：{{ f.clicknum }}</p>
-      <!-- stop 阻止冒泡，点击按钮不跳详情 -->
-      <button @click.stop="addCart(f.id)">加入购物车</button>
-    </div>
-  </div>
+      <!-- 商品头部 + 排序 -->
+      <div class="product-head">
+        <h2>🍓 热门水果</h2>
 
-  <!-- 加载提示 -->
-  <div class="load-more" v-if="hasMore">
-    <p v-if="loading">加载中...</p>
-    <p v-else>下拉加载更多...</p>
-  </div>
-</section>
+        <div class="sort-buttons">
 
-    <!-- 页脚 -->
+          <!-- 价格排序 -->
+          <button type="button" class="sort-btn" @click.prevent="togglePriceSort">
+            价格
+            <span :class="{ up: priceOrder === 'asc', down: priceOrder === 'desc' }">
+              {{ priceOrder === 'asc' ? '↑' : priceOrder === 'desc' ? '↓' : '⇄' }}
+            </span>
+          </button>
+
+          <!-- 点击量排序 -->
+          <button type="button" class="sort-btn" @click.prevent="toggleClickSort">
+            点击量
+            <span :class="{ up: clickOrder === 'asc', down: clickOrder === 'desc' }">
+              {{ clickOrder === 'asc' ? '↑' : clickOrder === 'desc' ? '↓' : '⇄' }}
+            </span>
+          </button>
+
+          <!-- 默认排序 -->
+          <button
+            type="button"
+            class="sort-btn"
+            :class="{ active: sortType === 'default' }"
+            @click.prevent="changeSort('default')"
+          >
+            默认排序
+          </button>
+        </div>
+      </div>
+
+      <!-- 商品列表 -->
+      <div class="product-list">
+
+        <div
+          class="product-card"
+          v-for="f in filteredFruits"
+          :key="f.id"
+          @click="goDetail(f)"
+        >
+          <img :src="f.picture ? `${baseURL}/upload/${f.picture}` : defaultImg" />
+          <h3>{{ f.name }}</h3>
+          <p class="desc">{{ f.detail }}</p>
+          <p class="price">￥{{ f.price }}/kg</p>
+          <p class="clicknum">点击量：{{ f.clicknum }}</p>
+
+          <!-- 加入购物车（阻止冒泡） -->
+          <button @click.stop="addCart(f.id)">加入购物车</button>
+        </div>
+
+      </div>
+
+      <!-- 加载提示 -->
+      <div class="load-more" v-if="hasMore">
+        <p v-if="loading">加载中...</p>
+        <p v-else>下拉加载更多...</p>
+      </div>
+
+    </section>
+
+    <!-- ================= 页脚 ================= -->
     <footer class="footer">
       © 2026 水果商城
     </footer>
@@ -168,38 +182,57 @@
 
 <script>
 import axios from 'axios'
+
 export default {
   name: "HomeView",
+
   data() {
     return {
+      // ========= 基础配置 =========
       baseURL: "http://localhost:8082/fruit-backend",
+      defaultImg: "https://picsum.photos/300/200",
+
+      // ========= 轮播 =========
       currentIndex: 0,
       timer: null,
-      defaultImg: "https://picsum.photos/300/200",
-      searchText: "",
+      banners: [],
+
+      // ========= 用户 =========
       isLogin: false,
       username: "",
       cartCount: 0,
+
+      // ========= 搜索 =========
+      searchText: "",
+
+      // ========= 懒加载 =========
       loadStep: 4,
       loaded: 4,
       loading: false,
+
+      // ========= 数据 =========
       allFruits: [],
+      newsList: [],
+      promos: [],
+
+      // ========= 公告弹窗 =========
       showModal: false,
       currentNews: {},
-      // 排序相关变量
+
+      // ========= 排序 =========
       sortType: 'default',
       priceOrder: null,
       clickOrder: null,
-
-      banners: [],
-      newsList: [],
-      promos: [], // 改成空数组，后面从后台加载
     };
   },
+
   computed: {
+    /**
+     * 商品过滤 + 排序 + 分页
+     */
     filteredFruits() {
-      // 拷贝数组，不污染原数据
-      let list = [...this.allFruits].filter(f => f.name.includes(this.searchText));
+      let list = [...this.allFruits]
+        .filter(f => f.name.includes(this.searchText));
 
       // 价格排序
       if (this.sortType === 'price') {
@@ -209,6 +242,7 @@ export default {
           list.sort((a, b) => b.price - a.price);
         }
       }
+
       // 点击量排序
       else if (this.sortType === 'click') {
         if (this.clickOrder === 'asc') {
@@ -220,20 +254,28 @@ export default {
 
       return list.slice(0, this.loaded);
     },
+
+    /**
+     * 是否还有更多商品
+     */
     hasMore() {
-      const list = this.allFruits || []
-      return this.loaded < list.length;
+      return this.loaded < (this.allFruits || []).length;
     }
   },
+
   mounted() {
+    // 初始化数据
     this.startBanner();
-    window.addEventListener("scroll", this.handleScroll);
     this.getBannersFromBackend();
     this.getFruitFromBackend();
     this.getNewsData();
     this.getPromosData();
-    const user = localStorage.getItem("user");
 
+    // 监听滚动
+    window.addEventListener("scroll", this.handleScroll);
+
+    // 登录状态恢复
+    const user = localStorage.getItem("user");
     if (user) {
       const userInfo = JSON.parse(user);
       if (userInfo.role === "user") {
@@ -242,50 +284,49 @@ export default {
       }
     }
   },
- beforeUnmount() {
-  clearInterval(this.timer);
-  window.removeEventListener("scroll", this.handleScroll);
-},
+
+  beforeUnmount() {
+    clearInterval(this.timer);
+    window.removeEventListener("scroll", this.handleScroll);
+  },
+
   methods: {
+
+    /* ================= 促销 ================= */
     async getPromosData() {
       try {
         const res = await axios.get(`${this.baseURL}/promotion`);
-        if (res.data.code === 200 && Array.isArray(res.data.promotions)) {
-          this.promos = res.data.promotions;
+        if (res.data.code === 200) {
+          this.promos = res.data.promotions || [];
         }
       } catch (e) {
-        console.error("促销活动加载失败", e);
+        console.error("促销加载失败", e);
       }
     },
+
+    /* ================= 时间格式化 ================= */
     formatTime(time) {
       if (!time) return "";
-
-      const date = new Date(time);
-
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
-
-      return `${y}-${m}-${d}`;
+      const d = new Date(time);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     },
+
+    /* ================= 公告 ================= */
     showNews(news) {
       this.currentNews = news;
       this.showModal = true;
     },
+
     closeModal() {
       this.showModal = false;
       this.currentNews = {};
     },
+
     async getNewsData() {
       try {
-        const res = await axios.get(
-          `${this.baseURL}/news/list`,
-          {
-            params: {
-              title: ""
-            }
-          }
-        );
+        const res = await axios.get(`${this.baseURL}/news/list`, {
+          params: { title: "" }
+        });
 
         if (Array.isArray(res.data)) {
           this.newsList = res.data;
@@ -294,25 +335,28 @@ export default {
         console.error("公告加载失败", e);
       }
     },
-    // 记录并恢复滚动位置，解决抖动
-    saveScroll() {
-      return document.documentElement.scrollTop || document.body.scrollTop;
-    },
-    restoreScroll(top) {
-      window.scrollTo(0, top);
+
+    /* ================= 轮播图 ================= */
+    startBanner() {
+      this.timer = setInterval(() => {
+        this.currentIndex =
+          (this.currentIndex + 1) % (this.banners.length || 1);
+      }, 3000);
     },
 
     async getBannersFromBackend() {
       try {
-        const res = await axios.get(`${this.baseURL}/configQuery`)
+        const res = await axios.get(`${this.baseURL}/configQuery`);
         this.banners = (res.data.configs || []).map(item => ({
           id: item.id,
           img_url: `${this.baseURL}/upload/${item.imgUrl}`
-        }))
+        }));
       } catch (err) {
-        console.error("轮播图加载失败", err)
+        console.error("轮播图加载失败", err);
       }
     },
+
+    /* ================= 商品 ================= */
     async getFruitFromBackend() {
       try {
         const res = await axios.get(`${this.baseURL}/fruitQueryList`, {
@@ -321,64 +365,62 @@ export default {
             minPrice: "",
             maxPrice: ""
           }
-        })
-        this.allFruits = res.data.fruits || []
+        });
+        this.allFruits = res.data.fruits || [];
       } catch (err) {
-        console.error("水果数据加载失败", err)
+        console.error("水果加载失败", err);
       }
     },
-    startBanner() {
-      this.timer = setInterval(() => {
-        this.currentIndex = (this.currentIndex + 1) % this.banners.length;
-      }, 3000);
-    },
+
+    /* ================= 搜索 ================= */
     search() {
-      const key = this.searchText.trim()
-      if (!key) return
-      this.$router.push({ path: "/search", query: { keyword: key } })
+      const key = this.searchText.trim();
+      if (!key) return;
+      this.$router.push({ path: "/search", query: { keyword: key } });
     },
+
+    /* ================= 懒加载 ================= */
     loadMore() {
-      const list = this.allFruits || []
-      if (this.loading || this.loaded >= list.length) return;
+      if (this.loading || this.loaded >= this.allFruits.length) return;
       this.loading = true;
+
       setTimeout(() => {
-        this.loaded = Math.min(this.loaded + this.loadStep, list.length);
+        this.loaded = Math.min(
+          this.loaded + this.loadStep,
+          this.allFruits.length
+        );
         this.loading = false;
       }, 500);
     },
+
     handleScroll() {
       const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
       const windowHeight = window.innerHeight;
       const scrollHeight = document.documentElement.scrollHeight;
+
       if (scrollTop + windowHeight + 100 >= scrollHeight) {
         this.loadMore();
       }
     },
-    addCart(fruitId, quantity = 1) {
-      if (!fruitId) {
-        alert("水果 ID 无效");
-        return;
-      }
 
+    /* ================= 加购 ================= */
+    addCart(fruitId, quantity = 1) {
       const user = JSON.parse(localStorage.getItem("user"));
+
       if (!user || !user.id) {
         alert("请先登录");
         this.$router.push("/login");
         return;
       }
 
-      axios.post(
-        `${this.baseURL}/cart`,
-        null,
-        {
-          params: {
-            action: "add",
-            userId: user.id,
-            fruitId: fruitId, // 现在肯定是数字
-            quantity: quantity
-          }
+      axios.post(`${this.baseURL}/cart`, null, {
+        params: {
+          action: "add",
+          userId: user.id,
+          fruitId,
+          quantity
         }
-      ).then(res => {
+      }).then(res => {
         if (res.data.code === 200) {
           alert("加入购物车成功");
           this.cartCount += quantity;
@@ -389,6 +431,8 @@ export default {
         alert("网络异常");
       });
     },
+
+    /* ================= 登录退出 ================= */
     logout() {
       localStorage.removeItem("user");
       this.isLogin = false;
@@ -398,72 +442,63 @@ export default {
       }
     },
 
-    // 价格排序切换：不再重置loaded，保留滚动位置
+    /* ================= 排序 ================= */
     togglePriceSort() {
-      const scrollTop = this.saveScroll();
+      const top = document.documentElement.scrollTop;
       this.sortType = 'price';
       this.clickOrder = null;
-      if (!this.priceOrder) {
-        this.priceOrder = 'asc';
-      } else if (this.priceOrder === 'asc') {
-        this.priceOrder = 'desc';
-      } else {
+
+      if (!this.priceOrder) this.priceOrder = 'asc';
+      else if (this.priceOrder === 'asc') this.priceOrder = 'desc';
+      else {
         this.priceOrder = null;
         this.sortType = 'default';
       }
-      this.$nextTick(() => {
-        this.restoreScroll(scrollTop);
-      })
+
+      this.$nextTick(() => window.scrollTo(0, top));
     },
-    // 点击量排序切换：不再重置loaded，保留滚动位置
+
     toggleClickSort() {
-      const scrollTop = this.saveScroll();
+      const top = document.documentElement.scrollTop;
       this.sortType = 'click';
       this.priceOrder = null;
-      if (!this.clickOrder) {
-        this.clickOrder = 'asc';
-      } else if (this.clickOrder === 'asc') {
-        this.clickOrder = 'desc';
-      } else {
+
+      if (!this.clickOrder) this.clickOrder = 'asc';
+      else if (this.clickOrder === 'asc') this.clickOrder = 'desc';
+      else {
         this.clickOrder = null;
         this.sortType = 'default';
       }
-      this.$nextTick(() => {
-        this.restoreScroll(scrollTop);
-      })
+
+      this.$nextTick(() => window.scrollTo(0, top));
     },
-    // 恢复默认排序：不再重置loaded，保留滚动位置
+
     changeSort(type) {
-      const scrollTop = this.saveScroll();
+      const top = document.documentElement.scrollTop;
       this.sortType = type;
       this.priceOrder = null;
       this.clickOrder = null;
-      this.$nextTick(() => {
-        this.restoreScroll(scrollTop);
-      })
+
+      this.$nextTick(() => window.scrollTo(0, top));
     },
 
-    // 点击卡片：点击量+1 + 跳转详情
+    /* ================= 商品详情 ================= */
     async goDetail(fruit) {
-      // 1. 前端视图立即+1
       fruit.clicknum = (fruit.clicknum || 0) + 1;
 
-      // 2. 调用后端接口更新数据库点击量（根据你后端接口修改地址）
       try {
         await axios.get(`${this.baseURL}/fruitAddClick`, {
-          params: {
-            id: fruit.id
-          }
-        })
+          params: { id: fruit.id }
+        });
       } catch (err) {
-        console.error("点击量更新失败", err)
+        console.error("点击量更新失败", err);
       }
 
-      // 3. 新标签页打开详情
       const route = this.$router.resolve({
         path: `/fruit-detail/${fruit.id}`
-      })
-      window.open(route.href, '_blank')
+      });
+
+      window.open(route.href, '_blank');
     }
   }
 };

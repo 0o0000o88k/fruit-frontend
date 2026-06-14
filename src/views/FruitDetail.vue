@@ -1,177 +1,236 @@
 <template>
   <div class="detail-page">
-    <!-- 面包屑导航 -->
+
+    <!-- ================= 面包屑导航 ================= -->
     <div class="breadcrumb">
       <router-link to="/">首页</router-link>
       <span>/</span>
       <span>商品详情</span>
     </div>
 
-    <!-- 加载状态 -->
+    <!-- ================= 加载状态 ================= -->
     <div v-if="loading" class="loading-tip">
       <div class="loading-spin"></div>
       <p>商品加载中...</p>
     </div>
 
+    <!-- ================= 主内容 ================= -->
     <div v-else class="detail-main">
-      <!-- 左侧图片区域 -->
+
+      <!-- ========== 左侧图片区域 ========== -->
       <div class="detail-left">
+
+        <!-- 主图 -->
         <div class="main-img">
-          <img 
-            :src="currentImg" 
+          <img
+            :src="currentImg"
             :alt="fruit.name"
             loading="lazy"
           />
         </div>
-        <!-- 缩略图切换 -->
+
+        <!-- 缩略图 -->
         <div class="thumb-list">
-          <div 
-            class="thumb-item" 
+          <div
+            class="thumb-item"
             :class="{ active: currentImg === thumb }"
-            v-for="(thumb, index) in imgList" 
+            v-for="(thumb, index) in imgList"
             :key="index"
             @click="switchImg(thumb)"
           >
-            <img :src="thumb" :alt="`缩略图${index+1}`" loading="lazy" />
+            <img :src="thumb" :alt="`缩略图${index + 1}`" />
           </div>
         </div>
+
       </div>
 
-      <!-- 右侧信息区域 -->
+      <!-- ========== 右侧信息区域 ========== -->
       <div class="detail-right">
+
         <h1 class="title">{{ fruit.name }}</h1>
+
+        <!-- 分类 -->
         <p class="category">
           <i>📂</i> 分类：{{ fruit.categoryName || '暂无分类' }}
         </p>
 
+        <!-- 价格区域 -->
         <div class="price-box">
-          <span class="current-price">￥{{ fruit.price }}<small>/kg</small></span>
-          <span class="original-price">￥{{ (fruit.price * 1.2).toFixed(2) }}/kg</span>
+          <span class="current-price">
+            ￥{{ fruit.price }}<small>/kg</small>
+          </span>
+
+          <span class="original-price">
+            ￥{{ (fruit.price * 1.2).toFixed(2) }}/kg
+          </span>
+
           <span class="discount-tag">限时特惠</span>
         </div>
 
+        <!-- 库存 & 浏览 -->
         <div class="info-wrap">
+
           <div class="info-item">
             <span class="label">📦 库存</span>
             <span class="value">{{ fruit.stock || 0 }} 件</span>
           </div>
+
           <div class="info-item">
             <span class="label">👀 浏览</span>
             <span class="value">{{ fruit.clicknum || 0 }} 次</span>
           </div>
+
         </div>
 
+        <!-- 购买区域 -->
         <div class="buy-area">
+
+          <!-- 数量选择 -->
           <div class="num-select">
             <button @click="buyNum--" :disabled="buyNum <= 1">-</button>
+
             <input type="number" v-model="buyNum" min="1" readonly />
+
             <button @click="buyNum++" :disabled="buyNum >= fruit.stock">+</button>
           </div>
-          <button class="add-cart-btn" @click="addToCart">加入购物车</button>
+
+          <!-- 加入购物车 -->
+          <button class="add-cart-btn" @click="addToCart">
+            加入购物车
+          </button>
+
         </div>
+
       </div>
     </div>
 
-    <!-- 标签页切换 -->
+    <!-- ================= 标签页 ================= -->
     <div class="tabs">
-      <div 
-        class="tab-item" 
+
+      <div
+        class="tab-item"
         :class="{ active: activeTab === 'detail' }"
         @click="activeTab = 'detail'"
       >
         商品详情
       </div>
-      <div 
-        class="tab-item" 
+
+      <div
+        class="tab-item"
         :class="{ active: activeTab === 'comment' }"
         @click="activeTab = 'comment'"
       >
         买家评价
       </div>
-      <div 
-        class="tab-item" 
+
+      <div
+        class="tab-item"
         :class="{ active: activeTab === 'delivery' }"
         @click="activeTab = 'delivery'"
       >
         配送说明
       </div>
+
     </div>
 
-    <!-- 标签页内容 -->
+    <!-- ================= 标签内容 ================= -->
     <div class="detail-content">
+
+      <!-- 商品详情 -->
       <template v-if="activeTab === 'detail'">
         <h3>📝 商品简介</h3>
-        <p>{{ fruit.detail || '新鲜直达，产地直供，果肉饱满，甜蜜多汁，精选优质鲜果，每日新鲜发货。' }}</p>
+        <p>
+          {{ fruit.detail || '新鲜直达，产地直供，果肉饱满，甜蜜多汁，精选优质鲜果，每日新鲜发货。' }}
+        </p>
       </template>
+
+      <!-- 评价 -->
       <template v-else-if="activeTab === 'comment'">
         <h3>💬 买家评价</h3>
         <div class="empty-comment">
           <p>暂无评价，快来抢沙发吧~</p>
         </div>
       </template>
+
+      <!-- 配送 -->
       <template v-else-if="activeTab === 'delivery'">
         <h3>🚚 配送说明</h3>
-        <p>支持全国大部分地区常温/冷链配送，新鲜保鲜。偏远地区请联系客服确认配送范围。生鲜水果下单后48小时内发出，不支持无理由退货哦。</p>
+        <p>
+          支持全国大部分地区常温/冷链配送，新鲜保鲜。
+          偏远地区请联系客服确认配送范围。
+          生鲜水果下单后48小时内发出，不支持无理由退货。
+        </p>
       </template>
+
     </div>
+
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import axios from 'axios'
+import { ref, onMounted } from "vue";
+import { useRoute } from "vue-router";
+import axios from "axios";
 
-const baseURL = 'http://localhost:8082/fruit-backend'
-const route = useRoute()
+/* ================= 基础配置 ================= */
+const baseURL = "http://localhost:8082/fruit-backend";
+const route = useRoute();
 
-const loading = ref(true)
-const fruit = ref({})
-const buyNum = ref(1)
-const activeTab = ref('detail')
+/* ================= 响应式数据 ================= */
+const loading = ref(true);
+const fruit = ref({});
+const buyNum = ref(1);
+const activeTab = ref("detail");
 
-// 图片列表
-const imgList = ref([])
-const currentImg = ref('')
+const imgList = ref([]);
+const currentImg = ref("");
 
-// 获取商品详情数据
+/* ================= 获取商品详情 ================= */
 const getFruitDetail = async () => {
-  const id = route.params.id
+
+  const id = route.params.id;
+
   try {
-    const res = await axios.get(`${baseURL}/fruitQueryList`)
-    const list = res.data.fruits || []
-    const data = list.find(item => item.id === Number(id)) || {}
-    fruit.value = data
+    const res = await axios.get(`${baseURL}/fruitQueryList`);
 
-    const mainImg = data.picture 
-      ? `${baseURL}/upload/${data.picture}` 
-      : 'https://via.placeholder.com/400'
-    imgList.value = [mainImg]
-    currentImg.value = mainImg
+    const list = res.data.fruits || [];
+
+    const data = list.find(item => item.id === Number(id)) || {};
+
+    fruit.value = data;
+
+    /* ===== 主图处理 ===== */
+    const mainImg = data.picture
+      ? `${baseURL}/upload/${data.picture}`
+      : "https://via.placeholder.com/400";
+
+    imgList.value = [mainImg];
+    currentImg.value = mainImg;
+
   } catch (err) {
-    console.error('获取商品详情失败', err)
+    console.error("获取商品详情失败", err);
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
-// 切换主图
+/* ================= 切换图片 ================= */
 const switchImg = (url) => {
-  currentImg.value = url
-}
+  currentImg.value = url;
+};
 
-// 加入购物车
+/* ================= 加入购物车 ================= */
 const addToCart = () => {
-  if (buyNum.value > fruit.value.stock) {
-    alert('库存不足，无法购买！')
-    return
-  }
-  alert(`${fruit.value.name} 已加入购物车 x${buyNum.value}`)
-}
 
-onMounted(() => {
-  getFruitDetail()
-})
+  if (buyNum.value > fruit.value.stock) {
+    alert("库存不足，无法购买！");
+    return;
+  }
+
+  alert(`${fruit.value.name} 已加入购物车 x${buyNum.value}`);
+};
+
+onMounted(getFruitDetail);
 </script>
 
 <style scoped>

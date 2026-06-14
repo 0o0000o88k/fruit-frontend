@@ -3,7 +3,7 @@
 
     <h2 class="title">🎉 活动中心</h2>
 
-    <!-- 每日领券 -->
+    <!-- ===================== 每日领券 ===================== -->
     <div class="card">
       <h3>🎁 每日领券</h3>
       <p class="desc">每天可领取一次随机优惠券</p>
@@ -13,7 +13,7 @@
       </button>
     </div>
 
-    <!-- 砸金蛋 -->
+    <!-- ===================== 砸金蛋 ===================== -->
     <div class="card">
       <h3>🥚 幸运砸金蛋</h3>
       <p class="desc">每天最多可砸 3 次</p>
@@ -23,28 +23,34 @@
       </button>
     </div>
 
-    <!-- 我的优惠券 -->
+    <!-- ===================== 我的优惠券 ===================== -->
     <div class="card">
       <h3>🎫 我的优惠券</h3>
 
+      <!-- 空状态 -->
       <div v-if="couponList.length === 0" class="empty">
         暂无优惠券
       </div>
 
+      <!-- 优惠券列表 -->
       <div
         v-for="item in couponList"
         :key="item.id"
         class="coupon-item"
       >
+        <!-- 左侧金额 -->
         <div class="coupon-left">
           <span class="money">￥{{ item.reduceAmount }}</span>
         </div>
 
+        <!-- 右侧信息 -->
         <div class="coupon-right">
           <p class="name">{{ item.name }}</p>
+
+          <!-- 使用门槛 -->
           <small>满 {{ item.fullAmount }} 可用</small>
 
-          <!-- 状态 -->
+          <!-- 优惠券状态 -->
           <div class="status">
             状态：
             <span v-if="item.status === '未使用'">🟢 未使用</span>
@@ -52,6 +58,7 @@
             <span v-else>🔴 已过期</span>
           </div>
 
+          <!-- 到期时间 -->
           <small class="time">
             到期：{{ formatTime(item.expireTime) }}
           </small>
@@ -71,20 +78,24 @@ export default {
 
   data() {
     return {
-      couponList: []
+      couponList: [] // 用户优惠券列表
     };
   },
 
   mounted() {
+    // 页面加载后自动获取优惠券
     this.loadCoupons();
   },
 
   methods: {
 
-    // 获取用户ID
+    // =========================
+    // 获取当前登录用户ID
+    // =========================
     getUserId() {
       const user = localStorage.getItem("user");
       if (!user) return null;
+
       try {
         return JSON.parse(user).id;
       } catch (e) {
@@ -93,7 +104,7 @@ export default {
     },
 
     // =========================
-    // 加载我的优惠券（关键修复）
+    // 加载我的优惠券
     // =========================
     loadCoupons() {
       const userId = this.getUserId();
@@ -134,11 +145,11 @@ export default {
       ).then(res => {
 
         const msg = res.data.msg || "";
-
         const name = res.data.data?.couponName || "";
 
         alert(name ? `${msg}：${name}` : msg);
 
+        // 重新刷新优惠券列表
         this.loadCoupons();
 
       }).catch(() => {
@@ -147,7 +158,7 @@ export default {
     },
 
     // =========================
-    // 砸金蛋
+    // 砸金蛋功能
     // =========================
     smashEgg() {
       const user = JSON.parse(localStorage.getItem("user"));
@@ -176,6 +187,7 @@ export default {
             (res.data.remainChance ?? 0)
           );
 
+          // 刷新优惠券
           this.loadCoupons();
 
         } else {
@@ -185,7 +197,9 @@ export default {
       });
     },
 
-    // 时间格式化
+    // =========================
+    // 时间格式化工具
+    // =========================
     formatTime(time) {
       if (!time) return "";
 
