@@ -9,57 +9,55 @@
     <div v-else class="cart-container">
 
       <div class="cart-item" v-for="item in cartItems" :key="item.id">
+
         <img :src="item.image" class="img" />
 
         <div class="info">
           <div class="name">{{ item.name }}</div>
 
-          <div class="price">
-            <div>
-              <span style="text-decoration:line-through;color:#999;">
-                单价原价：￥{{ item.originalPrice.toFixed(2) }}
-              </span>
-            </div>
-
-            <div>
-              <span style="color:red;">
-                单价活动价：￥{{ item.finalPrice.toFixed(2) }}
-              </span>
-            </div>
-
-            <div v-if="item.couponName">
-              优惠券：{{ item.couponName }}
-            </div>
-
-            <div v-if="item.couponDiscount > 0">
-              优惠金额：-￥{{ item.couponDiscount.toFixed(2) }}
-            </div>
-
-            <div style="font-weight:bold;">
-              实际支付：
-              ￥{{ getItemTotal(item).toFixed(2) }}
-            </div>
-
-            <!-- 优惠券选择（user_coupon.id） -->
-            <select v-model="item.selectedUserCouponId" @change="applyCoupon(item)">
-              <option :value="null">不使用优惠券</option>
-
-              <option
-                v-for="c in coupons"
-                :key="c.id"
-                :value="c.id"
-              >
-                {{ c.name }} (满{{ c.fullAmount }}减{{ c.reduceAmount }})
-              </option>
-            </select>
-
+          <div>
+            <span style="text-decoration:line-through;color:#999;">
+              原价：￥{{ item.originalPrice.toFixed(2) }}
+            </span>
           </div>
 
-          <div class="count">
-            <button @click="decrease(item)">-</button>
-            <span>{{ item.count }}</span>
-            <button @click="increase(item)">+</button>
+          <div>
+            <span style="color:red;">
+              活动价：￥{{ item.finalPrice.toFixed(2) }}
+            </span>
           </div>
+
+          <div v-if="item.couponName">
+            优惠券：{{ item.couponName }}
+          </div>
+
+          <div v-if="item.couponDiscount > 0">
+            优惠金额：-￥{{ item.couponDiscount.toFixed(2) }}
+          </div>
+
+          <div style="font-weight:bold;">
+            实际支付：￥{{ getItemTotal(item).toFixed(2) }}
+          </div>
+
+          <!-- 优惠券选择 -->
+          <select v-model="item.selectedUserCouponId" @change="applyCoupon(item)">
+            <option :value="null">不使用优惠券</option>
+
+            <option
+              v-for="c in coupons"
+              :key="c.userCouponId"
+              :value="c.userCouponId"
+            >
+              {{ c.name }}（满{{ c.fullAmount }}减{{ c.reduceAmount }}）
+            </option>
+          </select>
+
+        </div>
+
+        <div class="count">
+          <button @click="decrease(item)">-</button>
+          <span>{{ item.count }}</span>
+          <button @click="increase(item)">+</button>
         </div>
 
         <div class="subtotal">
@@ -73,11 +71,12 @@
         <button class="delete" @click="removeItem(item.id)">
           删除
         </button>
+
       </div>
 
       <div class="footer">
         <div class="total">
-          总计：<span>￥{{ totalPrice.toFixed(2) }}</span>
+          总计：￥{{ totalPrice.toFixed(2) }}
         </div>
 
         <button class="checkout" @click="checkoutAll">
@@ -105,44 +104,47 @@ const totalPrice = computed(() => {
 
 // ================= 单项总价 =================
 const getItemTotal = (item) => {
-  const total = item.finalPrice * item.count;
-  return Math.max(0, total - (item.couponDiscount || 0));
+  const total = Number(item.finalPrice || 0) * Number(item.count || 0);
+  return Math.max(0, total - Number(item.couponDiscount || 0));
 };
 
-// ================= 加载数据 =================
+// ================= 数据加载 =================
 const loadData = async () => {
+
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   if (!user.id) return;
 
-  const [rCart, rFruits, rUserCoupons, rCouponRules] = await Promise.all([
+  const [rCart, rFruits, rUserCoupons] = await Promise.all([
     axios.get("http://localhost:8082/fruit-backend/cart", {
       params: { userId: user.id }
     }),
     axios.get("http://localhost:8082/fruit-backend/fruitQueryList"),
     axios.get("http://localhost:8082/fruit-backend/coupon", {
       params: { userId: user.id }
-    }),
-    axios.get("http://localhost:8082/fruit-backend/coupon/list")
+    })
   ]);
 
   const fruits = rFruits.data?.fruits || [];
 
   // ================= 购物车 =================
   cartItems.value = (rCart.data || []).map(item => {
-    const fruit = fruits.find(f => f.id == item.fruitId);
+
+    const fruit = fruits.find(f =>
+      Number(f.id) === Number(item.fruitId)
+    );
 
     return {
       id: item.id,
       fruitId: item.fruitId,
-      count: item.quantity,
+      count: Number(item.quantity || 0),
 
       name: fruit?.name || "未知",
       image: fruit?.picture
         ? `http://localhost:8082/fruit-backend/upload/${fruit.picture}`
         : "https://via.placeholder.com/70",
 
-      originalPrice: fruit?.price || 0,
-      finalPrice: fruit?.price || 0,
+      originalPrice: Number(fruit?.price || 0),
+      finalPrice: Number(fruit?.price || 0),
 
       couponDiscount: 0,
       couponName: null,
@@ -151,30 +153,22 @@ const loadData = async () => {
     };
   });
 
-  // ================= 优惠券 =================
-  const ruleMap = new Map();
-  (rCouponRules.data.data || []).forEach(c => {
-    ruleMap.set(c.id, c);
-  });
-
-  coupons.value = (rUserCoupons.data?.data || []).map(uc => {
-    const rule = ruleMap.get(uc.couponId);
-
-    return {
-      id: uc.id,          // user_coupon.id
-      couponId: uc.couponId,
-      name: rule?.name,
-      fullAmount: rule?.fullAmount || 0,
-      reduceAmount: rule?.reduceAmount || 0
-    };
-  });
+  // ================= 用户优惠券（后端已统一结构） =================
+  coupons.value = (rUserCoupons.data?.data || [])
+    .filter(c => c.usable)   // ⭐后端已经算好是否可用
+    .map(c => ({
+      userCouponId: Number(c.id),
+      name: c.name,
+      fullAmount: Number(c.fullAmount),
+      reduceAmount: Number(c.reduceAmount)
+    }));
 };
 
-// ================= 优惠券应用 =================
+// ================= 应用优惠券 =================
 const applyCoupon = (item) => {
 
-  const coupon = coupons.value.find(
-    c => c.id == item.selectedUserCouponId
+  const coupon = coupons.value.find(c =>
+    Number(c.userCouponId) === Number(item.selectedUserCouponId)
   );
 
   if (!coupon) {
@@ -183,21 +177,23 @@ const applyCoupon = (item) => {
     return;
   }
 
-  const total = item.finalPrice * item.count;
+  const total = Number(item.finalPrice) * Number(item.count);
 
-  if (total >= coupon.fullAmount) {
-    item.couponDiscount = coupon.reduceAmount;
-    item.couponName = coupon.name;
-  } else {
-    alert("未满足优惠券使用条件");
+  if (total < coupon.fullAmount) {
+    alert(`未满足条件：满${coupon.fullAmount}可用`);
     item.couponDiscount = 0;
     item.couponName = null;
     item.selectedUserCouponId = null;
+    return;
   }
+
+  item.couponDiscount = coupon.reduceAmount;
+  item.couponName = coupon.name;
 };
 
 // ================= 数量 =================
 const updateCount = async (item, count) => {
+
   const form = new URLSearchParams();
   form.append("action", "update");
   form.append("id", item.id);
@@ -217,12 +213,14 @@ const updateCount = async (item, count) => {
 };
 
 const increase = (item) => updateCount(item, item.count + 1);
+
 const decrease = (item) => {
   if (item.count > 1) updateCount(item, item.count - 1);
 };
 
 // ================= 删除 =================
 const removeItem = async (id) => {
+
   const form = new URLSearchParams();
   form.append("action", "delete");
   form.append("id", id);
@@ -235,8 +233,9 @@ const removeItem = async (id) => {
   cartItems.value = cartItems.value.filter(i => i.id !== id);
 };
 
-// ================= 一键下单 =================
+// ================= 下单 =================
 const checkoutAll = async () => {
+
   const user = JSON.parse(localStorage.getItem("user"));
 
   const items = cartItems.value.map(i => ({
@@ -257,21 +256,19 @@ const checkoutAll = async () => {
   }
 };
 
-// ================= 单个下单 =================
 const checkoutSingle = async (item) => {
+
   const user = JSON.parse(localStorage.getItem("user"));
 
   const res = await axios.post(
     "http://localhost:8082/fruit-backend/cart",
     {
       userId: user.id,
-      items: [
-        {
-          fruitId: item.fruitId,
-          quantity: item.count,
-          couponId: item.selectedUserCouponId || null
-        }
-      ]
+      items: [{
+        fruitId: item.fruitId,
+        quantity: item.count,
+        couponId: item.selectedUserCouponId || null
+      }]
     },
     { params: { action: "checkoutSingle" } }
   );
